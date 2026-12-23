@@ -66,8 +66,10 @@ gh label create idea --color D4C5F9 --description "Idea - not planned yet, plan 
 
 Create:
 ```bash
-gh issue create --title "<title>" --body-file <scratchpad path> --label <planning|idea>
+gh issue create --title "<title>" --body-file <scratchpad path> --label <planning|idea> --assignee "@me"
 ```
+
+The capture is assigned to whoever filed it, so on a team each capture belongs to the person who raised it.
 
 Print the URL in one line and stop — back to what you were doing. The walk picks it up later:
 - **`planning`** — `/slyno:plan <number>`; its landing sets any blockers and applies `ready`, which `/slyno:work-issue <n>` needs before it treats the issue as a contract. `planning` just says why.

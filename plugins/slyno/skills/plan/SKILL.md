@@ -242,9 +242,9 @@ One question per turn (*A question node*). Walking items only.
        ```
      - **Create** each issue from its body (*The issue body*), written to the scratchpad as `tree-issue-body_<slug>_<id>.md`:
        ```bash
-       gh issue create --title "<aim>" --body-file <scratchpad path> --label "<ready|planning>"
+       gh issue create --title "<aim>" --body-file <scratchpad path> --label "<ready|planning>" --assignee "@me"
        ```
-       A tree rebuilt from issue `<n>` updates it instead — `gh issue edit <n> --title "<aim>" --body-file <path>`, swapping its label. Before retrying a failed create, check for an orphan — `gh issue list --search "<exact title> in:title" --json number,title` — and skip the create if it exists.
+       **Every issue is assigned to the person who made the plan** — the user running the skill, `@me` — so on a team each issue belongs to its planner and `/slyno:plan` and `/slyno:work-issue` rank only the unassigned and own issues. A tree rebuilt from issue `<n>` updates it instead — `gh issue edit <n> --title "<aim>" --body-file <path>`, swapping its label and leaving its assignees as they are. Before retrying a failed create, check for an orphan — `gh issue list --search "<exact title> in:title" --json number,title` — and skip the create if it exists.
      - **Blocked-by** — each `Needs` becomes `gh issue edit <n> --add-blocked-by <m>`.
      - **Parked filings** — run `/slyno:quick-issue` for each parked node, as a finding or an idea as dispositioned, once every issue exists. Its origin line names its item's issue — `Created while planning #<n>`; a top-level parked node names every landed issue — `Created while planning #a, #b`; with no issue to link, the origin is its context sentence.
      - **Tree comment** on every issue (*The tree comment*), once every issue exists.
