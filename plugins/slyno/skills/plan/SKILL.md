@@ -160,7 +160,7 @@ From q6.
 ## On invoke
 
 1. **Look.**
-   - **`/slyno:plan <n>`** → read the issue and its comments (`gh issue view <n> --json number,title,body,labels,state,comments,closedByPullRequestsReferences`). A `CLOSED` issue → say so and stop. An `idea` issue starts a new tree whose `Goal:` is drafted from it, closed at landing like a picked idea. Otherwise:
+   - **`/slyno:plan <n>`** → read the issue and its comments (`gh issue view <n> --json number,title,body,labels,state,assignees,comments,closedByPullRequestsReferences`). A `CLOSED` issue → say so and stop. **A body that starts `<!-- tree-draft -->` is a shared draft** (*The shared draft*): rebuild the whole tree from it, skipping *Reconcile first*, and its landing closes it. A draft assigned to someone else is theirs — say so and point at `/slyno:claim <n>`. An `idea` issue starts a new tree whose `Goal:` is drafted from it, closed at landing like a picked idea. Otherwise:
      - **Reconcile first.** Find what already shipped — the closing PRs from that view, and the PRs that mention it (`gh api 'repos/{owner}/{repo}/issues/<n>/timeline' --jq '[.[] | select(.event=="cross-referenced" or .event=="connected")]'`) — and check each checkable line of the body against the code. Report the drift before walking. Everything landed or moot → recommend closing it, or narrowing it to what is left, instead of a walk.
      - **Rebuild** that item's tree from its `<!-- tree -->` comment — goal, contract lines with their quotes, open questions with their findings, parked nodes. With none, the body's decisions are adopted as contract lines led by `**body**`. Its landing updates issue `<n>` in place (*Landing*).
    - **`/slyno:plan <artifact-url>`** → read the page with `Artifact` `action: "read"` and rebuild the tree from its tree section. A further round republishes the same URL (*Landing*).
@@ -244,11 +244,11 @@ One question per turn (*A question node*). Walking items only.
        ```bash
        gh issue create --title "<aim>" --body-file <scratchpad path> --label "<ready|planning>" --assignee "@me"
        ```
-       **Every issue is assigned to the person who made the plan** — the user running the skill, `@me` — so on a team each issue belongs to its planner and `/slyno:plan` and `/slyno:work-issue` rank only the unassigned and own issues. A tree rebuilt from issue `<n>` updates it instead — `gh issue edit <n> --title "<aim>" --body-file <path>`, swapping its label and leaving its assignees as they are. Before retrying a failed create, check for an orphan — `gh issue list --search "<exact title> in:title" --json number,title` — and skip the create if it exists.
+       **Every issue is assigned to the person who made the plan** unless the repo's team config says `assign: none` (*Team config* in the README), in which case `--assignee` is left off — the user running the skill, `@me` — so on a team each issue belongs to its planner and `/slyno:plan` and `/slyno:work-issue` rank only the unassigned and own issues. A tree rebuilt from issue `<n>` updates it instead — `gh issue edit <n> --title "<aim>" --body-file <path>`, swapping its label and leaving its assignees as they are. Before retrying a failed create, check for an orphan — `gh issue list --search "<exact title> in:title" --json number,title` — and skip the create if it exists.
      - **Blocked-by** — each `Needs` becomes `gh issue edit <n> --add-blocked-by <m>`.
      - **Parked filings** — run `/slyno:quick-issue` for each parked node, as a finding or an idea as dispositioned, once every issue exists. Its origin line names its item's issue — `Created while planning #<n>`; a top-level parked node names every landed issue — `Created while planning #a, #b`; with no issue to link, the origin is its context sentence.
      - **Tree comment** on every issue (*The tree comment*), once every issue exists.
-     - **An adopted idea issue** is closed: `gh issue close <n> --reason completed --comment "<links to the landed issues>"`.
+     - **An adopted idea issue, or a shared draft**, is closed: `gh issue close <n> --reason completed --comment "<links to the landed issues>"`.
      - **A tree rebuilt from an artifact** has its page republished with one line under its title — *Landed in `<issue urls>`* — so it no longer reads as the live plan. Build the republish from `Artifact` `action: "read"` on the URL, editing the file the result names.
    - **An artifact** — pick the page type with `Artifact` `action: "quickstart"`, `intent: "other"`, and use what it names. A tree rebuilt from an artifact republishes that URL; otherwise publish a new one.
      - **Design the page for this walk, like an issue body — no template.** The full tree goes in its own section at the bottom. *"The artifact is like an issue body… for an artifact, the tree goes in a section at the bottom."*
@@ -314,7 +314,7 @@ gh api -X PATCH 'repos/{owner}/{repo}/issues/comments/<id>' -F body=@<path>
 
 ## Verbs
 
-`pause` preps for a cold resume · `skip` parks a branch · `new` starts a fresh tree.
+`pause` preps for a cold resume · `share` pauses and shares the draft · `skip` parks a branch · `new` starts a fresh tree.
 
 ## `pause` — prep for a cold resume
 
@@ -324,7 +324,17 @@ At any moment mid-walk. Item states are left as they are.
 2. **Rewrite the resume header from scratch, rebuild the index, stamp the watermark**, and re-check that every symbol the tree cites still exists under that name.
 3. **Re-read the file from disk, cold, and fix what it finds** — index and body agree, no line contradicts another, the header names every next step. "Ready for a cold resume" is said only after this read.
 4. **Summarize in one or two sentences** — what this session settled, high level; anything open or parked is named, not counted.
-5. **Suggest `/clear`, then `/slyno:plan`.**
+5. **Offer to share the draft** (*The shared draft*) — one line, only when the repo has a GitHub remote. `share` as a verb, or a team config of `share-drafts: pause` (*Team config* in the README), skips the ask and shares.
+6. **Suggest `/clear`, then `/slyno:plan`.**
+
+### The shared draft
+
+A tree on one machine is invisible to the team and lost with it. A shared draft is one `planning` issue, assigned to the planner, whose body carries the whole tree, so a teammate sees what is being planned and the planner can resume from another machine.
+
+- **Body** — the first line is `<!-- tree-draft -->`, then the goal with the user's words, then the full tree exactly as the artifact's tree section is written: every node nested as the index, contract lines verbatim, each open question marked **open** with its *Where it is*, parked nodes with their dispositions, then `Rules` and `Traps`. The title is the goal. Written to the scratchpad as `tree-draft_<slug>.md`.
+- **Create** — `gh issue create --title "<goal>" --body-file <path> --label planning --assignee "@me"` (create the label first if missing, as at landing). **Update** — a later `pause` finds the draft by its marker and replaces the body in place with `gh issue edit <n> --body-file <path>`, never a second draft.
+- **The local file stays** while the walk goes on; the draft is its mirror, rewritten at each `pause`. Both end at landing (*Landing*).
+- A draft is assigned to its planner, so `/slyno:plan` and `/slyno:work-issue` offer it to nobody else. A teammate takes it over with `/slyno:claim <n>`, then resumes it with `/slyno:plan <n>`.
 
 ### The resume header
 

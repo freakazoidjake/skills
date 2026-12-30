@@ -34,6 +34,9 @@ Off-goal work held in the tree with its disposition until landing.
 **Landing**:
 Posting a fully walked tree as issues, or on ask as one artifact page.
 
+**Shared draft**:
+A `planning` issue assigned to the planner whose body mirrors the whole tree, so teammates see a plan in progress and it resumes from any machine; closed at landing.
+
 **Watermark**:
 The default-branch commit a tree was last verified against.
 
@@ -81,6 +84,17 @@ An outcome of any size that may never be done, filed as an `idea` issue.
 What happens to a finding: tree item, new tree, finding issue, idea issue, or no change.
 _Avoid_: "drop" (say no change), "idea file" (say idea issue)
 
+### Team
+
+**Claim**:
+Taking an issue nobody holds by assigning it to oneself.
+
+**Hand-off**:
+Moving an issue to a teammate with a comment naming its plan, branch, PR and open questions.
+
+**Holder**:
+The assignee of an issue; one at a time unless two people agree to work beside each other.
+
 ### Labels
 
 **`ready`**:
@@ -101,6 +115,9 @@ An idea not yet planned.
 - The **Build loop** builds one **Contract** in one or more **Increments**, each shown in the **Harness**
 - A **Deviation** from the **Contract** stops the build at the **Approach gate**
 - Each **Finding** gets one **Disposition**; a **Parked** node carries its **Disposition** until **Landing**
+
+- A **Shared draft** mirrors one **Tree** and is closed when that **Tree** lands; its **Holder** is the planner
+- A **Hand-off** changes an issue's **Holder** and never happens silently
 
 ## Example dialogue
 
